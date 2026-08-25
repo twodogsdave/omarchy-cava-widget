@@ -12,12 +12,21 @@ BarWidget {
   readonly property int barCount: clampInt(setting("bars", 10), 10, 4, 64)
   readonly property int stroke: clampInt(setting("barWidth", 3), 3, 1, 8)
   readonly property int gap: clampInt(setting("gap", 2), 2, 0, 8)
+  // Height the bars keep when nothing is playing, so an idle visualiser reads
+  // as a quiet resting line rather than an empty slot in the bar. 0 restores
+  // original behaviour of collapsing the widget away entirely.
+  readonly property int idleHeight: clampInt(setting("idleHeight", 2), 2, 0, 8)
+  // While playing, never draw a bar shorter than the resting height so bars
+  // settle onto the floor instead of blinking between it and a 1px stub.
+  readonly property int floorSize: Math.max(1, idleHeight)
   readonly property int fps: clampInt(setting("framerate", 30), 30, 10, 60)
   readonly property int padding: 8
   readonly property var levels: cava && cava.levels ? cava.levels : []
   readonly property bool playing: cava ? cava.playing === true : false
   readonly property color barColor: bar ? bar.barForeground : Color.bar.text
-  readonly property color idleColor: bar ? bar.background : Color.bar.background
+  // Dimmed foreground rather than the bar background: an idle bar painted in
+  // the background colour is invisible by construction.
+  readonly property color idleColor: Qt.rgba(barColor.r, barColor.g, barColor.b, 0.35)
   readonly property int span: barCount * stroke + Math.max(0, barCount - 1) * gap
   readonly property int track: Math.max(4, (vertical ? width : height) - 8)
   readonly property bool opened: popupOpen
@@ -105,7 +114,7 @@ BarWidget {
       Rectangle {
         required property int index
         width: root.stroke
-        height: root.playing ? Math.max(1, Math.round(root.track * root.levelAt(index))) : 0
+        height: root.playing ? Math.max(root.floorSize, Math.round(root.track * root.levelAt(index))) : root.idleHeight
         anchors.bottom: parent.bottom
         color: root.playing ? root.barColor : root.idleColor
       }
@@ -125,7 +134,7 @@ BarWidget {
       Rectangle {
         required property int index
         height: root.stroke
-        width: root.playing ? Math.max(1, Math.round(root.track * root.levelAt(index))) : 0
+        width: root.playing ? Math.max(root.floorSize, Math.round(root.track * root.levelAt(index))) : root.idleHeight
         anchors.left: parent.left
         color: root.playing ? root.barColor : root.idleColor
       }
