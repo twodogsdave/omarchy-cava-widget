@@ -11,6 +11,12 @@ BarWidget {
   readonly property var cava: bar && bar.shell ? bar.shell.serviceFor("my.cava") : null
   readonly property int barCount: clampInt(setting("bars", 10), 10, 4, 64)
   readonly property int stroke: clampInt(setting("barWidth", 3), 3, 1, 8)
+  // Ceiling on how far a bar can travel. 0 keeps the original behaviour of
+  // filling the bar. Bars grow up from the bottom of the track, so on a
+  // taller-than-default bar a full-height track sinks the visualiser's mass
+  // to the bottom edge while neighbouring icons stay centred; a smaller
+  // value keeps it level with them.
+  readonly property int barHeight: clampInt(setting("barHeight", 0), 0, 0, 128)
   readonly property int gap: clampInt(setting("gap", 2), 2, 0, 8)
   readonly property int fps: clampInt(setting("framerate", 30), 30, 10, 60)
   readonly property int padding: 8
@@ -19,7 +25,10 @@ BarWidget {
   readonly property color barColor: bar ? bar.barForeground : Color.bar.text
   readonly property color idleColor: bar ? bar.background : Color.bar.background
   readonly property int span: barCount * stroke + Math.max(0, barCount - 1) * gap
-  readonly property int track: Math.max(4, (vertical ? width : height) - 8)
+  readonly property int track: {
+    var available = Math.max(4, (vertical ? width : height) - 8)
+    return barHeight > 0 ? Math.min(barHeight, available) : available
+  }
   readonly property bool opened: popupOpen
   readonly property string currentSection: sectionFromLayout(bar ? bar.layoutConfig : null)
 
@@ -183,6 +192,18 @@ BarWidget {
         accent: Color.accent
         fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
         onModified: function(value) { root.persist("barWidth", value) }
+      }
+
+      NumberField {
+        width: parent.width
+        label: "Bar height (0 = fill)"
+        value: root.barHeight
+        from: 0
+        to: 128
+        foreground: root.bar ? root.bar.foreground : Color.bar.text
+        accent: Color.accent
+        fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
+        onModified: function(value) { root.persist("barHeight", value) }
       }
 
       NumberField {

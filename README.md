@@ -59,7 +59,7 @@ omarchy plugin update my.cava --yes
 ## Settings
 
 Click the visualizer (or its empty slot when nothing is playing) to open
-the menu. From there you can change bars, width, gap, and move Cava to
+the menu. From there you can change bars, width, height, gap, and move Cava to
 the left, center, or right of the bar. The same values can be set from
 the command line:
 
@@ -67,14 +67,22 @@ the command line:
 |---|---|---|
 | `bars` | `10` | Number of frequency bars |
 | `barWidth` | `3` | Thickness of each bar, in pixels |
+| `barHeight` | `0` | Maximum bar length in pixels. `0` fills the available bar height |
 | `gap` | `2` | Space between bars, in pixels |
 | `framerate` | `30` | Cava frames per second |
 
 ```sh
 omarchy bar set my.cava bars 18
 omarchy bar set my.cava barWidth 3
+omarchy bar set my.cava barHeight 22
 omarchy bar set my.cava gap 2
 ```
+
+Bars grow upward from the bottom of their track. With `barHeight` at `0`
+the track fills the whole bar, which on a taller-than-default bar leaves
+the visualizer's mass sitting along the bottom edge while neighbouring
+icons stay vertically centred. Setting `barHeight` to roughly half the bar
+height keeps it level with them.
 
 Cava is configured for a 50 Hz–10 kHz range so bass-to-treble scales
 across the chosen number of bars. A single `cava` process is shared
